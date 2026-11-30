@@ -1,0 +1,19 @@
+node_modules
+dist
+dist-ssr
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+.claude/
+
+# Raw crawl of the old WordPress site (full HTML incl. third-party scripts) - kept locally for reference only.
+# The committed snapshot _migration/expected-content.json is what CI verifies against.
+_migration/raw/
+_migration/css/
+_migration/content/
+
+# The original hero video (104 MB) is over GitHub's 100 MB file limit. A visually lossless CRF-18 copy is
+# committed in _migration/video-archive/; keep the untouched original somewhere safe outside git.
+_migration/originals/2024/11/MAX_0037.mp4
