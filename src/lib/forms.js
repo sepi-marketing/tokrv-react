@@ -12,7 +12,8 @@ export async function submitForm({ endpoint = CONTACT_ENDPOINT, subject, data })
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({ _subject: subject, ...data }),
     });
-    if (!res.ok) throw new Error(`Something went wrong sending the form. Please call us at ${contact.tollFree}.`);
+    const accepted = endpoint !== '/api/contact' || (await res.json().catch(() => null))?.ok === true;
+    if (!res.ok || !accepted) throw new Error(`Something went wrong sending the form. Please call us at ${contact.tollFree}.`);
     return { via: 'endpoint' };
   }
   const text = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n');

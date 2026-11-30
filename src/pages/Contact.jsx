@@ -22,28 +22,29 @@ function ContactForm() {
   const [error, setError] = useState('');
   const onSubmit = async (e) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     if (fd.get('company')) return; // honeypot
     setState('sending'); setError('');
     try {
-      await submitForm({ subject: 'Website message – Tok RV Village', data: { Name: fd.get('name'), Email: fd.get('email'), Message: fd.get('message') } });
-      setState('sent');
-      e.currentTarget?.reset?.();
+      const result = await submitForm({ subject: 'Website message – Tok RV Village', data: { Name: fd.get('name'), Email: fd.get('email'), Message: fd.get('message') } });
+      setState(result.via === 'mailto' ? 'idle' : 'sent');
+      if (result.via !== 'mailto') form.reset();
     } catch (err) { setError(err.message); setState('idle'); }
   };
   return (
     <form className="form" onSubmit={onSubmit} noValidate={false}>
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
       <div className="field">
-        <input id="cf-name" name="name" type="text" placeholder=" " required autoComplete="name" />
+        <input maxLength={200} id="cf-name" name="name" type="text" placeholder=" " required autoComplete="name" />
         <label htmlFor="cf-name">{f.name}</label>
       </div>
       <div className="field">
-        <input id="cf-email" name="email" type="email" placeholder=" " required autoComplete="email" />
+        <input maxLength={254} id="cf-email" name="email" type="email" placeholder=" " required autoComplete="email" />
         <label htmlFor="cf-email">{f.email}</label>
       </div>
       <div className="field">
-        <textarea id="cf-message" name="message" rows={5} placeholder=" " required />
+        <textarea maxLength={10000} id="cf-message" name="message" rows={5} placeholder=" " required />
         <label htmlFor="cf-message">{f.message}</label>
       </div>
       <button type="submit" className="btn btn--primary" disabled={state === 'sending'}>
